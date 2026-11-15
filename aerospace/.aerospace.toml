@@ -1,0 +1,111 @@
+# AeroSpace — same keys as i3 (Linux) and GlazeWM (Windows): Option = Alt.
+# Draft written before the Mac arrived; check it against `aerospace --help`.
+# Docs: https://nikitabobko.github.io/AeroSpace/guide
+#
+# Not available here: focus parent (i3 Alt+A), tiling <-> floating focus
+# toggle (Alt+Space), scratchpad. Tabbed/stacking map to accordion layouts.
+
+start-at-login = true
+
+# JankyBorders draws the Catppuccin border (AeroSpace draws none):
+#   brew install FelixKratz/formulae/borders
+after-startup-command = [
+  'exec-and-forget borders active_color=0xffcba6f7 inactive_color=0xff313244 width=4.0 style=square',
+]
+
+# i3-like containers: `split` needs normalization off
+enable-normalization-flatten-containers = false
+enable-normalization-opposite-orientation-for-nested-containers = false
+
+default-root-container-layout = 'tiles'
+default-root-container-orientation = 'auto'
+on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
+
+[key-mapping]
+preset = 'qwerty'
+
+# i3: gaps inner 4 / outer 4
+[gaps]
+inner.horizontal = 4
+inner.vertical   = 4
+outer.left       = 4
+outer.bottom     = 4
+outer.top        = 4
+outer.right      = 4
+
+[mode.main.binding]
+# ── Applications ──────────────────────────────────────────
+alt-enter   = 'exec-and-forget open -na kitty'
+# Alt+D (program picker): set Raycast's own hotkey to Option+D
+alt-shift-q = 'close'
+
+# ── Focus / move ──────────────────────────────────────────
+alt-h = 'focus left'
+alt-j = 'focus down'
+alt-k = 'focus up'
+alt-l = 'focus right'
+alt-left  = 'focus left'
+alt-down  = 'focus down'
+alt-up    = 'focus up'
+alt-right = 'focus right'
+
+alt-shift-h = 'move left'
+alt-shift-j = 'move down'
+alt-shift-k = 'move up'
+alt-shift-l = 'move right'
+alt-shift-left  = 'move left'
+alt-shift-down  = 'move down'
+alt-shift-up    = 'move up'
+alt-shift-right = 'move right'
+
+# ── Splits / layout ───────────────────────────────────────
+alt-b = 'split horizontal'                    # i3: split h
+alt-v = 'split vertical'                      # i3: split v
+alt-e = 'layout tiles horizontal vertical'    # i3: layout toggle split
+alt-w = 'layout h_accordion'                  # i3: layout tabbed
+alt-s = 'layout v_accordion'                  # i3: layout stacking
+alt-f = 'fullscreen'
+alt-shift-space = 'layout floating tiling'    # i3: floating toggle
+alt-r = 'mode resize'
+
+# ── Workspaces ────────────────────────────────────────────
+alt-escape = 'workspace-back-and-forth'
+alt-1 = 'workspace --auto-back-and-forth 1'
+alt-2 = 'workspace --auto-back-and-forth 2'
+alt-3 = 'workspace --auto-back-and-forth 3'
+alt-4 = 'workspace --auto-back-and-forth 4'
+alt-5 = 'workspace --auto-back-and-forth 5'
+alt-6 = 'workspace --auto-back-and-forth 6'
+alt-7 = 'workspace --auto-back-and-forth 7'
+alt-8 = 'workspace --auto-back-and-forth 8'
+alt-9 = 'workspace --auto-back-and-forth 9'
+alt-0 = 'workspace --auto-back-and-forth 10'
+
+# i3: move container to workspace (focus stays)
+alt-shift-1 = 'move-node-to-workspace 1'
+alt-shift-2 = 'move-node-to-workspace 2'
+alt-shift-3 = 'move-node-to-workspace 3'
+alt-shift-4 = 'move-node-to-workspace 4'
+alt-shift-5 = 'move-node-to-workspace 5'
+alt-shift-6 = 'move-node-to-workspace 6'
+alt-shift-7 = 'move-node-to-workspace 7'
+alt-shift-8 = 'move-node-to-workspace 8'
+alt-shift-9 = 'move-node-to-workspace 9'
+alt-shift-0 = 'move-node-to-workspace 10'
+
+# ── WM control ────────────────────────────────────────────
+alt-shift-c = 'reload-config'
+
+# i3 mode "resize": h/l shrink/grow width, k/j shrink/grow height
+[mode.resize.binding]
+h = 'resize width -50'
+j = 'resize height +50'
+k = 'resize height -50'
+l = 'resize width +50'
+left  = 'resize width -50'
+down  = 'resize height +50'
+up    = 'resize height -50'
+right = 'resize width +50'
+enter = 'mode main'
+esc   = 'mode main'
+alt-r = 'mode main'
