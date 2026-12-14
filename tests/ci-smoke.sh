@@ -31,9 +31,7 @@ check "config has no errors (reload-config --dry-run)" aerospace reload-config -
 shot 01-started
 
 # A few windows to tile
-open -na TextEdit; sleep 2
-osascript -e 'tell application "TextEdit" to make new document' >/dev/null
-osascript -e 'tell application "TextEdit" to make new document' >/dev/null
+open -na TextEdit
 open -a Calculator
 sleep 3
 aerospace list-windows --all
@@ -63,21 +61,18 @@ key 20 "option down, shift down"
 check "Alt+Shift+3 → a window on workspace 3" test "$(count 3)" -ge 1
 check "focus stayed on workspace 1" test "$(focused_ws)" = 1
 
-# Alt+/: the key list opens in a floating kitty window
+# Alt+/: keys.sh starts kitty with the key list. kitty can't open a window on
+# the runner (its virtual Mac has no OpenGL 3.3), so check that kitty was
+# started for it, and check the list itself with fzf in filter mode.
 key 44 "option down"
-keys_open() { grep -q '^AeroSpace keys$' <<< "$(aerospace list-windows --all --format '%{window-title}')"; }
-for _ in $(seq 20); do keys_open && break; sleep 1; done   # kitty's first start is slow
-check "Alt+/ → 'AeroSpace keys' window" keys_open
-if ! keys_open; then   # why not: did the script run, does kitty start at all?
-  echo "-- windows:"; aerospace list-windows --all
-  echo "-- processes:"; pgrep -fl 'kitty|keys.sh|fzf' || echo "(no kitty, keys.sh or fzf)"
-  echo "-- keys.sh run by hand:"; timeout 20 ~/.config/aerospace/scripts/keys.sh; echo "exit $?"; sleep 8
-  aerospace list-windows --all --format '%{app-name} | %{window-title}'
-  echo "-- kitty run directly:"; /Applications/kitty.app/Contents/MacOS/kitty --title probe sh -c 'sleep 10' > /tmp/kitty.log 2>&1 &
-  sleep 8; aerospace list-windows --all --format '%{app-name} | %{window-title}'; head -20 /tmp/kitty.log
-fi
-shot 06-keys
-osascript -e 'tell application "kitty" to quit' 2>/dev/null || true
+kitty_started() { pgrep -f 'kitty --title AeroSpace keys' >/dev/null; }
+for _ in $(seq 10); do kitty_started && break; sleep 1; done
+check "Alt+/ → kitty started for the key list" kitty_started
+list=$(FZF_DEFAULT_OPTS='--filter=' ~/.config/aerospace/scripts/keys.sh --list)
+list_ok() { grep -q 'Alt+Enter.*kitty' <<< "$list" && grep -q 'Alt+O .*Obsidian overlay' <<< "$list" && grep -q 'resize: H' <<< "$list"; }
+check "key list has Alt+Enter, Alt+O and resize keys" list_ok
+echo "$list" | head -5
+pkill -f 'kitty --title AeroSpace keys' 2>/dev/null || true
 
 # Alt+Shift+E then Esc: the exit mode cancels and AeroSpace keeps running
 key 14 "option down, shift down"
