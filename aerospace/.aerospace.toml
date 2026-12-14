@@ -9,6 +9,10 @@
 # Tabbed/stacking map to accordion layouts. Linux-only: gdrive, ytm.
 # Scripts live in aerospace/scripts, linked to ~/.config/aerospace/scripts.
 
+# 2: no persistent workspaces inferred from the key bindings; like i3, a
+# workspace exists while it has windows or focus
+config-version = 2
+
 start-at-login = true
 
 # JankyBorders draws the Catppuccin border (AeroSpace draws none):

@@ -67,6 +67,20 @@ key 27 "option down, shift down"
 check "Alt+Shift+- → window in scratchpad S" test "$(count S)" -ge 1
 key 27 "option down"
 check "Alt+- → window back on workspace 1" test "$(count 1)" = "$before"
+# like i3's scratchpad show: pressed again, the window goes back to the scratchpad
+key 27 "option down"
+check "Alt+- again → window back in scratchpad S" test "$(count S)" -ge 1
+key 27 "option down"
+
+# Alt+Shift+Space floats the focused window; Alt+Space moves focus to the
+# tiled ones and back (i3's focus mode_toggle)
+layout() { aerospace list-windows --focused --format '%{window-layout}'; }
+key 49 "option down, shift down"
+key 49 "option down"
+check "Alt+Space → focus on a tiled window" test "$(layout)" != floating
+key 49 "option down"
+check "Alt+Space again → focus on the floating one" test "$(layout)" = floating
+key 49 "option down, shift down"
 shot 05-scratchpad-back
 
 # Alt+Shift+3: move the window to workspace 3, focus stays on 1

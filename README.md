@@ -31,11 +31,13 @@ tabbed / stacking.
 | Key | Does | How |
 |---|---|---|
 | `Option+D` | program picker | Raycast |
+| `Option+Tab` | window picker | Raycast Switch Windows |
 | `Option+P` / `Option+Shift+P` | project picker → tmux dev workspace with Claude | kitty + `dev-picker.sh --tty` from the Linux repo |
 | `Option+C` | VimCommander | `pipx install` (done by `--deps`) |
 | `Option+O` | Obsidian overlay: floating, centred, 85%; again hides it | `scripts/obsidian-toggle.sh` |
 | `Option+N` | quick capture: one line into the Obsidian inbox | `scripts/quick-capture.sh`; vault: `$OBSIDIAN_VAULT`, else `~/Documents/RemoteKnowledgeBase` |
-| `Option+Shift+-` / `Option+-` | scratchpad: hide window / bring it back | hidden workspace `S`, `scripts/scratchpad-show.sh` |
+| `Option+Shift+-` / `Option+-` | scratchpad: hide window / bring it back (again: hides it) | hidden workspace `S`, `scripts/scratchpad-show.sh` |
+| `Option+Space` | focus: tiled ↔ floating windows | `scripts/focus-mode-toggle.sh` |
 | `Option+/` | searchable list of these keys | `scripts/keys.sh` (fzf in a floating kitty) |
 | `` Option+` `` | next keyboard layout | sends `Ctrl+Space` |
 | `Option+Shift+V` | clipboard history | Raycast Clipboard History |
@@ -46,10 +48,11 @@ tabbed / stacking.
 | `Option+Backspace` | Notification Centre | `scripts/notification-center.sh` |
 | `Option+Shift+E` | quit AeroSpace: `E` confirms, `Esc` cancels | mode `exit` |
 
-Windows are sent to the same workspaces as on i3: chat apps to 5, media to 6, EDA tools to 7.
+Windows are sent to the same workspaces as on i3: chat apps to 5, media to 6, EDA tools to 7;
+5 and 7 open as an accordion (i3: tabbed). Workspaces exist only while they hold windows, as on i3
+(`config-version = 2`), and the desktop gets the same Catppuccin wallpaper.
 
-Not available on macOS: focus parent (`Alt+A`), tiling ↔ floating focus (`Alt+Space`),
-closing all notifications; `gdrive` and `ytm` are Linux-only.
+Not available on macOS: focus parent (`Alt+A`), closing all notifications; `gdrive` and `ytm` are Linux-only.
 
 ## Install
 
@@ -66,13 +69,13 @@ cd ~/dotfiles-macos
 |---|---|
 | `./install.sh` | link `~/.aerospace.toml`, `~/.config/aerospace/scripts` and `~/.config/sketchybar` to this repo, run `tweaks.sh` |
 | `./install.sh --deps` | install AeroSpace, JankyBorders, SketchyBar, kitty, Raycast, the Nerd Font, the CLI tools and VimCommander first (brew, pipx) |
-| `./install.sh --shared` | link `tmux`, `tmux_workspaces`, `nvim`, `git`, `kitty`, `keys` from the Linux repo with stow |
+| `./install.sh --shared` | link `bash`, `tmux`, `tmux_workspaces`, `nvim`, `git`, `kitty`, `keys`, `clip` from the Linux repo with stow, and make Homebrew's bash the login shell (asks for your password) |
 
 Like the Linux installer, it never overwrites a real file: it names the one in the way and stops.
 
 `tweaks.sh` (like `tweaks.ps1` on Windows): fast key repeat with no accent picker on held
 keys, no window animations, the Dock and the menu bar auto-hidden (SketchyBar takes the menu bar's
-place; move the mouse to the top edge for an app's menus). Log out and in once for key repeat.
+place; move the mouse to the top edge for an app's menus), the i3 wallpaper. Log out and in once for key repeat.
 
 By hand afterwards:
 
@@ -86,8 +89,10 @@ By hand afterwards:
 
 kitty uses the Linux repo's `kitty.conf`, which includes `macos.conf` on a Mac:
 left Option = Alt in the terminal, right Option still types special characters.
-`bash` and the Linux `install.sh` assume Ubuntu (apt, fdfind, batcat, xclip), so they
-are not linked here; macOS uses zsh by default.
+The shell is the Linux `bash` config (prompt, history, fzf, zoxide, aliases), run by Homebrew's
+bash 5: `env.sh` puts Homebrew ahead of Apple's tools, `ls` colours come from BSD `ls`, and
+`clip` (tmux `y`, nvim) uses `pbcopy` / `pbpaste`. Machine-only lines go in `~/.bashrc.local`.
+The Linux `install.sh` assumes Ubuntu (apt) and isn't used here.
 
 ## Testing without a Mac: GitHub's macOS runner
 
@@ -100,6 +105,11 @@ are not linked here; macOS uses zsh by default.
   `runner`, password = the `VNC_PASSWORD` secret. Needs two repo secrets:
   `TS_AUTHKEY` (a reusable, ephemeral Tailscale **auth** key, `tskey-auth-…`) and
   `VNC_PASSWORD` (8 characters). Cancel the run to end it; the Mac is wiped.
+  - **From a shell instead:** give the run your public SSH key (`ssh_key` input), then
+    `ssh runner@<100.x address>`. Commands that need the desktop (AeroSpace, keys pressed
+    with `osascript`, `screencapture`) go through `~/.desktop-queue/`: drop a `<name>.sh`
+    there and read `<name>.out` once `<name>.done` appears (sshd itself has no desktop
+    permissions, and granting it some broke AeroSpace's).
   - Pick `macos-15` (Apple silicon): Homebrew has no prebuilt packages for Intel,
     so `macos-15-intel` compiles everything and takes over an hour.
   - Without install ticked it's ready in ~2 minutes, with it in ~10.

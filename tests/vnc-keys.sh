@@ -4,7 +4,8 @@
 # alt-… binding a cmd-… twin in a copy of the config, which ~/.aerospace.toml
 # then points to. Cmd+C / Cmd+V stay copy and paste (no twins for alt-c, alt-v).
 set -eu
-src=$(readlink ~/.aerospace.toml || echo ~/.aerospace.toml)
+# The repo's file, not ~/.aerospace.toml: after a first run that is our copy
+src="$(cd "$(dirname "$0")/.." && pwd)/aerospace/.aerospace.toml"
 out=~/.aerospace-vnc.toml
 python3 - "$src" "$out" <<'PY'
 import re, sys
