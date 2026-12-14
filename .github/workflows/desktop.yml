@@ -118,7 +118,7 @@ jobs:
             for f in "$q"/*.sh; do
               [ -e "$f" ] || continue
               n=${f%.sh}; mv "$f" "$n.run"
-              ( PATH=/opt/homebrew/bin:/opt/homebrew/sbin:$HOME/.local/bin:$PATH timeout 300 bash "$n.run" > "$n.out" 2>&1; echo "exit $?" >> "$n.out"; touch "$n.done" ) &
+              ( PATH=/opt/homebrew/bin:/opt/homebrew/sbin:$HOME/.local/bin:$PATH bash "$n.run" > "$n.out" 2>&1; echo "exit $?" >> "$n.out"; touch "$n.done" ) &
             done
             sleep 0.5
           done
