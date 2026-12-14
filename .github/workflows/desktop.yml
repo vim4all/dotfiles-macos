@@ -21,6 +21,12 @@ on:
 jobs:
   desktop:
     runs-on: macos-15
+    # Submodules use git@github.com: addresses and the runner has no SSH key:
+    # fetch over HTTPS. Set here, not in ~/.gitconfig, which install.sh links.
+    env:
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: url.https://github.com/.insteadOf
+      GIT_CONFIG_VALUE_0: 'git@github.com:'
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v5
@@ -28,10 +34,10 @@ jobs:
 
       - name: Clone the Linux and Windows repos next to it
         run: |
-          # submodules use git@github.com: addresses; the runner has no SSH key
-          git config --global url."https://github.com/".insteadOf git@github.com:
           git clone --depth 1 https://github.com/vim4all/dotfiles.git dotfiles
           git clone --depth 1 https://github.com/vim4all/dotfiles-windows.git dotfiles-windows
+          # the runner image's own ~/.gitconfig, if any, would block linking ours
+          [ -f ~/.gitconfig ] && [ ! -L ~/.gitconfig ] && mv ~/.gitconfig ~/.gitconfig.runner || true
 
       - name: install.sh --deps --shared
         if: inputs.install
