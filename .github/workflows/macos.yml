@@ -30,12 +30,7 @@ jobs:
 
       - name: Static checks
         working-directory: dotfiles-macos
-        run: |
-          for f in install.sh sync.sh tweaks.sh aerospace/scripts/*.sh tests/*.sh; do bash -n "$f"; done
-          command -v shellcheck >/dev/null || brew install shellcheck
-          shellcheck -S warning install.sh tweaks.sh aerospace/scripts/*.sh tests/*.sh
-          python3 -c "import tomllib; tomllib.load(open('aerospace/.aerospace.toml','rb')); print('TOML ok')"
-          python3 ../dotfiles/tools/keymap-check.py --root ..
+        run: tests/logged.sh static-checks tests/static-checks.sh
 
       # The desktop workflow needs this; checked here so it doesn't wait for a manual run
       - name: Screen Sharing can be turned on
