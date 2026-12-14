@@ -18,15 +18,9 @@ key() { # key code, modifiers (AppleScript list)
 focused_ws() { aerospace list-workspaces --focused; }
 count() { aerospace list-windows --workspace "$1" 2>/dev/null | grep -c .; }
 
-# AeroSpace needs the Accessibility permission. The runner's image allows
-# writing the system TCC database (it grants its own tools the same way).
+# AeroSpace needs the Accessibility permission
+"$(dirname "$0")/grant-accessibility.sh"
 app=/Applications/AeroSpace.app
-db="/Library/Application Support/com.apple.TCC/TCC.db"
-for client in bobko.aerospace /usr/bin/osascript; do
-  type=0; [ "${client#/}" != "$client" ] && type=1
-  sudo sqlite3 "$db" "INSERT OR REPLACE INTO access (service, client, client_type, auth_value, auth_reason, auth_version, indirect_object_identifier, flags) VALUES ('kTCCServiceAccessibility', '$client', $type, 2, 4, 1, 'UNUSED', 0);" \
-    || echo "could not grant Accessibility to $client"
-done
 
 aerospace --version || true
 

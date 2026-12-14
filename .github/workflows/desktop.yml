@@ -1,0 +1,66 @@
+# A Mac desktop to test on: GitHub's macOS runner with this setup installed,
+# AeroSpace running, and Screen Sharing (VNC) reachable only over your tailnet.
+# Start it from Actions → Desktop → Run workflow; cancel the run to end it.
+#
+# Needs two repo secrets (Settings → Secrets and variables → Actions):
+#   TS_AUTHKEY    a Tailscale auth key, ephemeral (the Mac leaves the tailnet afterwards)
+#   VNC_PASSWORD  the VNC password, 8 characters at most
+# Then connect a VNC viewer to the address the run prints (port 5900).
+name: Desktop
+on:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: How long to keep the Mac (at most 340)
+        default: '60'
+      install:
+        description: Run install.sh --deps --shared first
+        type: boolean
+        default: true
+
+jobs:
+  desktop:
+    runs-on: macos-15
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v5
+        with: { path: dotfiles-macos }
+
+      - name: Clone the Linux and Windows repos next to it
+        run: |
+          # submodules use git@github.com: addresses; the runner has no SSH key
+          git config --global url."https://github.com/".insteadOf git@github.com:
+          git clone --depth 1 https://github.com/vim4all/dotfiles.git dotfiles
+          git clone --depth 1 https://github.com/vim4all/dotfiles-windows.git dotfiles-windows
+
+      - name: install.sh --deps --shared
+        if: inputs.install
+        continue-on-error: true
+        working-directory: dotfiles-macos
+        run: tests/logged.sh install.sh ./install.sh --deps --shared
+
+      - name: Start AeroSpace
+        if: inputs.install
+        continue-on-error: true
+        run: |
+          dotfiles-macos/tests/grant-accessibility.sh
+          open -a AeroSpace
+
+      - name: Turn on Screen Sharing
+        env: { VNC_PASSWORD: '${{ secrets.VNC_PASSWORD }}' }
+        run: dotfiles-macos/tests/logged.sh screen-sharing dotfiles-macos/tests/screen-sharing.sh
+
+      - name: Join the tailnet
+        uses: tailscale/github-action@v3
+        with:
+          authkey: ${{ secrets.TS_AUTHKEY }}
+          hostname: gh-macos-${{ github.run_id }}
+
+      - name: Wait (cancel the run to end it)
+        env: { MINUTES: '${{ inputs.minutes }}' }
+        run: |
+          ip=$(tailscale ip -4 | head -1)
+          echo "::notice title=VNC::Connect to ${ip}:5900 (or gh-macos-${GITHUB_RUN_ID}:5900) for ${MINUTES} minutes"
+          echo "VNC: ${ip}:5900 — open for ${MINUTES} minutes" >> "$GITHUB_STEP_SUMMARY"
+          m=$MINUTES; [ "$m" -gt 340 ] && m=340
+          sleep $((m * 60))

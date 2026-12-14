@@ -17,6 +17,8 @@ jobs:
 
       - name: Clone the Linux and Windows repos next to it
         run: |
+          # submodules use git@github.com: addresses; the runner has no SSH key
+          git config --global url."https://github.com/".insteadOf git@github.com:
           git clone --depth 1 https://github.com/vim4all/dotfiles.git dotfiles
           git clone --depth 1 https://github.com/vim4all/dotfiles-windows.git dotfiles-windows
 
@@ -28,6 +30,11 @@ jobs:
           shellcheck -S warning install.sh tweaks.sh aerospace/scripts/*.sh tests/*.sh
           python3 -c "import tomllib; tomllib.load(open('aerospace/.aerospace.toml','rb')); print('TOML ok')"
           python3 ../dotfiles/tools/keymap-check.py --root ..
+
+      # The desktop workflow needs this; checked here so it doesn't wait for a manual run
+      - name: Screen Sharing can be turned on
+        env: { VNC_PASSWORD: ci-check }
+        run: dotfiles-macos/tests/logged.sh screen-sharing dotfiles-macos/tests/screen-sharing.sh
 
       - name: install.sh --deps --shared
         working-directory: dotfiles-macos
