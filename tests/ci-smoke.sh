@@ -67,7 +67,15 @@ check "focus stayed on workspace 1" test "$(focused_ws)" = 1
 key 44 "option down"
 keys_open() { grep -q '^AeroSpace keys$' <<< "$(aerospace list-windows --all --format '%{window-title}')"; }
 for _ in $(seq 20); do keys_open && break; sleep 1; done   # kitty's first start is slow
-check "Alt+/ → 'AeroSpace keys' window" keys_open || aerospace list-windows --all
+check "Alt+/ → 'AeroSpace keys' window" keys_open
+if ! keys_open; then   # why not: did the script run, does kitty start at all?
+  echo "-- windows:"; aerospace list-windows --all
+  echo "-- processes:"; pgrep -fl 'kitty|keys.sh|fzf' || echo "(no kitty, keys.sh or fzf)"
+  echo "-- keys.sh run by hand:"; timeout 20 ~/.config/aerospace/scripts/keys.sh; echo "exit $?"; sleep 8
+  aerospace list-windows --all --format '%{app-name} | %{window-title}'
+  echo "-- kitty run directly:"; /Applications/kitty.app/Contents/MacOS/kitty --title probe sh -c 'sleep 10' > /tmp/kitty.log 2>&1 &
+  sleep 8; aerospace list-windows --all --format '%{app-name} | %{window-title}'; head -20 /tmp/kitty.log
+fi
 shot 06-keys
 osascript -e 'tell application "kitty" to quit' 2>/dev/null || true
 
