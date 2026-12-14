@@ -121,7 +121,7 @@ alt-shift-space = 'layout floating tiling'    # i3: floating toggle
 alt-r = 'mode resize'
 
 # ── Workspaces ────────────────────────────────────────────
-alt-escape = 'workspace-back-and-forth'
+alt-esc = 'workspace-back-and-forth'
 alt-1 = 'workspace --auto-back-and-forth 1'
 alt-2 = 'workspace --auto-back-and-forth 2'
 alt-3 = 'workspace --auto-back-and-forth 3'

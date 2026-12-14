@@ -65,8 +65,9 @@ check "focus stayed on workspace 1" test "$(focused_ws)" = 1
 
 # Alt+/: the key list opens in a floating kitty window
 key 44 "option down"
-sleep 3
-check "Alt+/ → 'AeroSpace keys' window" sh -c "aerospace list-windows --all --format '%{window-title}' | grep -q '^AeroSpace keys$'"
+keys_open() { aerospace list-windows --all --format '%{window-title}' | grep -q '^AeroSpace keys$'; }
+for _ in $(seq 20); do keys_open && break; sleep 1; done   # kitty's first start is slow
+check "Alt+/ → 'AeroSpace keys' window" keys_open || aerospace list-windows --all
 shot 06-keys
 osascript -e 'tell application "kitty" to quit' 2>/dev/null || true
 
