@@ -35,7 +35,7 @@ tabbed / stacking.
 | `Option+P` / `Option+Shift+P` | project picker → tmux dev workspace with Claude | kitty + `dev-picker.sh --tty` from the Linux repo |
 | `Option+C` | VimCommander | `pipx install` (done by `--deps`) |
 | `Option+O` | Obsidian overlay: floating, centred, 85%; again hides it | `scripts/obsidian-toggle.sh` |
-| `Option+N` | quick capture: one line into the Obsidian inbox | `scripts/quick-capture.sh`; vault: `$OBSIDIAN_VAULT`, else `~/Documents/RemoteKnowledgeBase` |
+| `Option+N` | quick capture: one line into the Obsidian inbox (fzf in a floating kitty, latest lines below) | `scripts/quick-capture.sh`; vault: `$OBSIDIAN_VAULT`, else `~/Documents/RemoteKnowledgeBase` |
 | `Option+Shift+-` / `Option+-` | scratchpad: hide window / bring it back (again: hides it) | hidden workspace `S`, `scripts/scratchpad-show.sh` |
 | `Option+Space` | focus: tiled ↔ floating windows | `scripts/focus-mode-toggle.sh` |
 | `Option+/` | searchable list of these keys | `scripts/keys.sh` (fzf in a floating kitty) |

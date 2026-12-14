@@ -72,7 +72,7 @@ alt-d       = 'exec-and-forget open -a Raycast'
 alt-tab     = 'exec-and-forget open raycast://extensions/raycast/navigation/switch-windows'
 # i3: $mod+o obsidian-toggle.py → Obsidian overlay: floating, centred, 85%; again hides it
 alt-o       = 'exec-and-forget ~/.config/aerospace/scripts/obsidian-toggle.sh'
-# i3: $mod+n quick-capture.sh → quick capture: one line into Obsidian 99_Input/Inbox.md
+# i3: $mod+n quick-capture.sh → quick capture: one line into Obsidian 99_Input/Inbox.md (fzf in a floating kitty)
 alt-n       = 'exec-and-forget ~/.config/aerospace/scripts/quick-capture.sh'
 # i3: $mod+Shift+m media play-pause → media play/pause (media-control, from brew)
 alt-shift-m = 'exec-and-forget media-control toggle-play-pause'
@@ -220,4 +220,10 @@ run = ['layout floating', 'move-node-to-workspace S']
 [[on-window-detected]]
 if.app-id = 'net.kovidgoyal.kitty'
 if.window-title-regex-substring = '^AeroSpace keys$'
+run = 'layout floating'
+
+# Alt+N quick capture floats too
+[[on-window-detected]]
+if.app-id = 'net.kovidgoyal.kitty'
+if.window-title-regex-substring = '^Quick capture$'
 run = 'layout floating'
