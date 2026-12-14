@@ -62,6 +62,9 @@ jobs:
         continue-on-error: true
         run: |
           dotfiles-macos/tests/grant-accessibility.sh
+          # tweaks.sh hides the menu bar through System Events, but in the install
+          # step that permission wasn't granted yet: hide it now, so SketchyBar shows
+          osascript -e 'tell application "System Events" to tell dock preferences to set autohide menu bar to true' || true
           open -a AeroSpace
           sleep 5
           dotfiles-macos/tests/vnc-keys.sh   # Alt over VNC arrives as Cmd

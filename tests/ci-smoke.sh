@@ -20,6 +20,9 @@ count() { aerospace list-windows --workspace "$1" 2>/dev/null | grep -c .; }
 
 # AeroSpace needs the Accessibility permission
 "$(dirname "$0")/grant-accessibility.sh"
+# The menu bar auto-hides (tweaks.sh), so SketchyBar takes its place; tweaks.sh
+# ran before the permission above, so do it again now
+osascript -e 'tell application "System Events" to tell dock preferences to set autohide menu bar to true' || true
 app=/Applications/AeroSpace.app
 
 aerospace --version || true
