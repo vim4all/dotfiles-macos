@@ -12,6 +12,23 @@ sudo dscl . -passwd /Users/runner "$VNC_PASSWORD" 2>/dev/null || echo "could not
 sudo defaults write /Library/Preferences/com.apple.RemoteManagement VNCAlwaysStartOnConsole -bool true
 sudo pmset -a displaysleep 0 sleep 0 2>/dev/null
 nohup caffeinate -dimsu >/dev/null 2>&1 &
+# Screen Sharing's own processes need Screen Recording (else they send a black
+# picture) and Accessibility / PostEvent (to type and click). System Settings
+# grants these when Screen Sharing is turned on there; from a script it
+# doesn't, so write them to the TCC database as for AeroSpace.
+db="/Library/Application Support/com.apple.TCC/TCC.db"
+rm_dir=/System/Library/CoreServices/RemoteManagement
+for svc in kTCCServiceScreenCapture kTCCServiceAccessibility kTCCServicePostEvent; do
+  for client in com.apple.screensharing.agent com.apple.RemoteDesktopAgent \
+      "$rm_dir/ARDAgent.app/Contents/MacOS/ARDAgent" \
+      "$rm_dir/screensharingd.bundle/Contents/MacOS/screensharingd" \
+      "$rm_dir/ScreensharingAgent.bundle/Contents/MacOS/ScreensharingAgent"; do
+    type=0; [ "${client#/}" != "$client" ] && type=1
+    sudo sqlite3 "$db" "INSERT OR REPLACE INTO access (service, client, client_type, auth_value, auth_reason, auth_version, indirect_object_identifier, flags) VALUES ('$svc', '$client', $type, 2, 4, 1, 'UNUSED', 0);" 2>/dev/null \
+      || echo "could not grant $svc to $client"
+  done
+done
+
 ks=/System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart
 sudo "$ks" -activate -configure -access -on -privs -all -restart -agent \
   -clientopts -setvnclegacy -vnclegacy yes -setvncpw -vncpw "$VNC_PASSWORD" >/dev/null || echo "kickstart failed"
