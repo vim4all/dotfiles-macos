@@ -74,6 +74,20 @@ check "key list has Alt+Enter, Alt+O and resize keys" list_ok
 echo "$list" | head -5
 pkill -f 'kitty --title AeroSpace keys' 2>/dev/null || true
 
+# Alt+N: quick capture asks for a line and appends it to the inbox. This also
+# checks that no macOS permission prompt (Automation of System Events) blocks it.
+inbox=~/Documents/RemoteKnowledgeBase/99_Input/Inbox.md
+note="ci capture $RANDOM"
+key 45 "option down"
+dialog_up() { pgrep -f 'quick-capture.sh' >/dev/null; }
+for _ in $(seq 10); do dialog_up && break; sleep 1; done
+sleep 2
+osascript -e "tell application \"System Events\" to keystroke \"$note\"" -e 'tell application "System Events" to key code 36'
+captured() { grep -q -- "$note" "$inbox" 2>/dev/null; }
+for _ in $(seq 10); do captured && break; sleep 1; done
+check "Alt+N → line added to the Obsidian inbox" captured
+shot 07-quick-capture
+
 # Alt+Shift+E then Esc: the exit mode cancels and AeroSpace keeps running
 key 14 "option down, shift down"
 key 53 ""
