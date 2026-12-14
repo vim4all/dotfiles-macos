@@ -54,7 +54,7 @@ if [ "$SHARED" = 1 ]; then
   PKGS=(bash tmux tmux_workspaces nvim git kitty keys clip)
   # bash reads ~/.bash_profile instead of ~/.profile (ours) if there is one
   if [ -e ~/.bash_profile ] && [ ! -L ~/.bash_profile ]; then
-    echo "~/.bash_profile exists: bash would skip ~/.profile — merge it into ~/.bashrc.local and move it away"; exit 1
+    echo "$HOME/.bash_profile exists: bash would skip ~/.profile — merge it into ~/.bashrc.local and move it away"; exit 1
   fi
   if ! stow --no --verbose=0 -d "$linux" -t "$HOME" "${PKGS[@]}" 2>/tmp/stow-check.$$; then
     echo "These files already exist in \$HOME — move them away and run again:"
