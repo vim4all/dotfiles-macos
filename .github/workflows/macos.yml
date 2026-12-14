@@ -12,7 +12,7 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with: { path: dotfiles-macos }
 
       - name: Clone the Linux and Windows repos next to it
@@ -31,15 +31,16 @@ jobs:
 
       - name: install.sh --deps --shared
         working-directory: dotfiles-macos
-        run: ./install.sh --deps --shared
+        run: tests/logged.sh install.sh ./install.sh --deps --shared
 
       - name: Run AeroSpace and press keys
         working-directory: dotfiles-macos
-        run: tests/ci-smoke.sh "$RUNNER_TEMP/shots"
+        env: { ANNOTATE_OK: 1 }
+        run: tests/logged.sh smoke-test tests/ci-smoke.sh "$RUNNER_TEMP/shots"
 
       - name: Keep screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: screenshots
           path: ${{ runner.temp }}/shots

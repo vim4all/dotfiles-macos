@@ -19,7 +19,7 @@ done
 if [ "$DEPS" = 1 ]; then
   command -v brew >/dev/null || { echo "Install Homebrew first: https://brew.sh"; exit 1; }
   brew install --cask nikitabobko/tap/aerospace kitty raycast font-jetbrains-mono-nerd-font
-  brew install FelixKratz/formulae/borders ungive/media-control/media-control tmux neovim \
+  brew install FelixKratz/formulae/borders media-control tmux neovim \
     fzf fd bat ripgrep zoxide lazygit vifm stow git-delta direnv bash pipx
   # VimCommander (Alt+C), from its repo
   command -v vimcommander >/dev/null || pipx install git+https://github.com/vim4all/VimCommander.git
