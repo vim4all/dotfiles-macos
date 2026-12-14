@@ -23,6 +23,9 @@ on:
         type: choice
         options: [macos-15, macos-15-intel, macos-26]
         default: macos-15
+      ssh_key:
+        description: A public SSH key to log in with as runner (optional; Remote Login over the tailnet)
+        default: ''
 
 jobs:
   desktop:
@@ -50,6 +53,12 @@ jobs:
       - name: Turn on Screen Sharing
         env: { VNC_PASSWORD: '${{ secrets.VNC_PASSWORD }}' }
         run: dotfiles-macos/tests/logged.sh screen-sharing dotfiles-macos/tests/screen-sharing.sh
+
+      - name: Turn on Remote Login (SSH)
+        if: inputs.ssh_key != ''
+        continue-on-error: true
+        env: { SSH_KEY: '${{ inputs.ssh_key }}' }
+        run: dotfiles-macos/tests/logged.sh remote-login dotfiles-macos/tests/remote-login.sh
 
       - name: install.sh --deps --shared
         if: inputs.install
