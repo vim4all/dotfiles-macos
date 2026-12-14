@@ -4,6 +4,9 @@
 #   VNC_PASSWORD=… tests/screen-sharing.sh     (VNC passwords use 8 characters at most)
 set -u
 [ -n "${VNC_PASSWORD:-}" ] || { echo "VNC_PASSWORD is not set"; exit 1; }
+# The runner user ("runner") gets the same password, so viewers that ask for a
+# user name (Apple's own login) work too, and so does the lock screen
+sudo dscl . -passwd /Users/runner "$VNC_PASSWORD" 2>/dev/null || echo "could not set the runner user's password"
 ks=/System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart
 sudo "$ks" -activate -configure -access -on -privs -all -restart -agent \
   -clientopts -setvnclegacy -vnclegacy yes -setvncpw -vncpw "$VNC_PASSWORD" >/dev/null || echo "kickstart failed"

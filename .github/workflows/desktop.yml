@@ -5,7 +5,8 @@
 # Needs two repo secrets (Settings → Secrets and variables → Actions):
 #   TS_AUTHKEY    a Tailscale auth key, ephemeral (the Mac leaves the tailnet afterwards)
 #   VNC_PASSWORD  the VNC password, 8 characters at most
-# Then connect a VNC viewer to the address the run prints (port 5900).
+# Then connect a VNC viewer to the address the run prints (port 5900). A viewer
+# that asks for a user name: runner, with the same password.
 name: Desktop
 on:
   workflow_dispatch:
