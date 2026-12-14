@@ -18,10 +18,15 @@ on:
         description: Run install.sh --deps --shared first
         type: boolean
         default: true
+      runner:
+        description: Which Mac (Intel if VNC shows only black on Apple silicon)
+        type: choice
+        options: [macos-15, macos-15-intel, macos-26]
+        default: macos-15
 
 jobs:
   desktop:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner }}
     # Submodules use git@github.com: addresses and the runner has no SSH key:
     # fetch over HTTPS. Set here, not in ~/.gitconfig, which install.sh links.
     env:
@@ -56,6 +61,22 @@ jobs:
       - name: Turn on Screen Sharing
         env: { VNC_PASSWORD: '${{ secrets.VNC_PASSWORD }}' }
         run: dotfiles-macos/tests/logged.sh screen-sharing dotfiles-macos/tests/screen-sharing.sh
+
+      # Is there a picture to send at all? The screenshot is kept as an artifact;
+      # an all-black screen compresses to a few KB.
+      - name: Check the screen
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots"
+          screencapture -x "$RUNNER_TEMP/shots/desktop.png"
+          size=$(stat -f %z "$RUNNER_TEMP/shots/desktop.png" 2>/dev/null || echo 0)
+          disp=$(system_profiler SPDisplaysDataType 2>/dev/null | grep -E 'Chipset|Resolution|Display Type|Online' | sed 's/^ *//' | paste -sd ';' -)
+          console=$(stat -f %Su /dev/console)
+          vnc=$(sudo defaults read /Library/Preferences/com.apple.RemoteManagement VNCAlwaysStartOnConsole 2>&1)
+          echo "::notice title=Screen::screenshot ${size} bytes; console user ${console}; VNCAlwaysStartOnConsole=${vnc}; ${disp}"
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: desktop-screenshot, path: '${{ runner.temp }}/shots', if-no-files-found: ignore }
 
       - name: Join the tailnet
         uses: tailscale/github-action@v3
