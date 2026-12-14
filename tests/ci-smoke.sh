@@ -75,6 +75,7 @@ key 27 "option down"
 # Alt+Shift+Space floats the focused window; Alt+Space moves focus to the
 # tiled ones and back (i3's focus mode_toggle)
 layout() { aerospace list-windows --focused --format '%{window-layout}'; }
+aerospace layout tiling     # the window Alt+- brought back floats: start from a tiled one
 key 49 "option down, shift down"
 key 49 "option down"
 check "Alt+Space → focus on a tiled window" test "$(layout)" != floating
