@@ -1,0 +1,71 @@
+#!/bin/bash
+# SketchyBar: the same bar as i3 on Linux and Zebar on Windows.
+# Left: workspaces that have windows plus the focused one, then the AeroSpace
+# mode (resize / exit) in peach. Right, like i3status: network · battery ·
+# memory · cpu · volume · keyboard layout · clock, separated by " | ".
+# Colours: Catppuccin Mocha, as in i3's bar { colors { ... } }.
+# Started by AeroSpace (after-startup-command); reload with `sketchybar --reload`.
+source "$CONFIG_DIR/env.sh"
+P="$CONFIG_DIR/plugins"
+
+sketchybar --bar position=top height=28 color="$MANTLE" shadow=off sticky=on \
+                 topmost=window padding_left=4 padding_right=8 \
+           --default updates=when_shown \
+                     icon.font="$FONT:Regular:13.0" label.font="$FONT:Regular:13.0" \
+                     icon.color="$TEXT" label.color="$TEXT" \
+                     icon.padding_left=0 icon.padding_right=5 \
+                     label.padding_left=0 label.padding_right=0 \
+                     padding_left=0 padding_right=0
+
+# Events: AeroSpace triggers the first two (see .aerospace.toml); the third is
+# macOS's own notification when the keyboard layout changes.
+sketchybar --add event aerospace_workspace_change \
+           --add event aerospace_mode_change \
+           --add event input_change AppleSelectedInputSourcesChangedNotification
+
+# ── Left: workspaces (i3 names) ──────────────────────────────────────────
+names=("" "1: dev" "2: dev" "3: ref" "4: web" "5: chat" "6: media" "7: eda" "8" "9" "10: sys")
+for sid in 1 2 3 4 5 6 7 8 9 10; do
+  sketchybar --add item "space.$sid" left \
+             --set "space.$sid" drawing=off icon.drawing=off label="${names[$sid]}" \
+                   label.padding_left=8 label.padding_right=8 \
+                   background.height=22 background.corner_radius=0 background.drawing=on \
+                   background.border_width=1 \
+                   click_script="aerospace workspace $sid"
+done
+# One hidden item keeps all ten up to date (one aerospace call per change).
+# A window moved with Alt+Shift+N fires no event, so it also polls.
+sketchybar --add item spaces left \
+           --set spaces drawing=off updates=on update_freq=2 script="$P/workspaces.sh" \
+           --subscribe spaces aerospace_workspace_change front_app_switched space_windows_change system_woke
+
+sketchybar --add item mode left \
+           --set mode drawing=off icon.drawing=off label.color="$BASE" \
+                 label.padding_left=8 label.padding_right=8 padding_left=6 \
+                 background.color="$PEACH" background.height=22 background.drawing=on \
+                 updates=on script="$P/mode.sh" \
+           --subscribe mode aerospace_mode_change
+
+# ── Right (added right to left) ──────────────────────────────────────────
+sep() { sketchybar --add item "sep.$1" right --set "sep.$1" icon.drawing=off label="|" \
+          label.color="$OVERLAY0" padding_left=8 padding_right=8; }
+
+sketchybar --add item clock right --set clock icon="󰅐" update_freq=1 script="$P/clock.sh"
+sep clock
+sketchybar --add item layout right --set layout icon="󰌌" script="$P/layout.sh" \
+           --subscribe layout input_change
+sep layout
+sketchybar --add item volume right --set volume script="$P/volume.sh" \
+           --subscribe volume volume_change
+sep volume
+sketchybar --add item cpu right --set cpu icon="󰻠" update_freq=2 script="$P/cpu.sh"
+sep cpu
+sketchybar --add item memory right --set memory icon="󰍛" update_freq=2 script="$P/memory.sh"
+sep memory
+sketchybar --add item battery right --set battery update_freq=30 script="$P/battery.sh" \
+           --subscribe battery power_source_change system_woke
+sep battery
+sketchybar --add item network right --set network update_freq=5 script="$P/network.sh" \
+           --subscribe network wifi_change system_woke
+
+sketchybar --update

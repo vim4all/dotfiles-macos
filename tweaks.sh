@@ -20,4 +20,9 @@ defaults write com.apple.dock autohide-time-modifier -float 0.15
 defaults write com.apple.dock expose-group-apps -bool true
 killall Dock 2>/dev/null || true
 
-echo "macOS tweaks: key repeat, no window animations, Dock auto-hidden (log out and in for key repeat)"
+# Menu bar: hidden until the mouse reaches the top, so SketchyBar (the i3 bar)
+# takes its place. System Events applies it at once; asks once to allow it.
+osascript -e 'tell application "System Events" to tell dock preferences to set autohide menu bar to true' 2>/dev/null \
+  || defaults write -g _HIHideMenuBar -bool true
+
+echo "macOS tweaks: key repeat, no window animations, Dock and menu bar auto-hidden (log out and in for key repeat)"

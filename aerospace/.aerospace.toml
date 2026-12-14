@@ -15,7 +15,15 @@ start-at-login = true
 #   brew install FelixKratz/formulae/borders
 after-startup-command = [
   'exec-and-forget borders active_color=0xffcba6f7 inactive_color=0xff313244 width=4.0 style=square',
+  'exec-and-forget sketchybar',
 ]
+
+# SketchyBar (the i3 bar, sketchybar/ → ~/.config/sketchybar) redraws the
+# workspaces and the binding mode when AeroSpace says they changed
+exec-on-workspace-change = ['/bin/bash', '-c',
+  'sketchybar --trigger aerospace_workspace_change FOCUSED_WORKSPACE=$AEROSPACE_FOCUSED_WORKSPACE',
+]
+on-mode-changed = ['exec-and-forget sketchybar --trigger aerospace_mode_change']
 
 # i3-like containers: `split` needs normalization off
 enable-normalization-flatten-containers = false
@@ -35,13 +43,13 @@ PATH = '/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:${HOME}/.local/bin:$
 [key-mapping]
 preset = 'qwerty'
 
-# i3: gaps inner 4 / outer 4
+# i3: gaps inner 4 / outer 4 (the top leaves room for the bar)
 [gaps]
 inner.horizontal = 4
 inner.vertical   = 4
 outer.left       = 4
 outer.bottom     = 4
-outer.top        = 4
+outer.top        = 32   # SketchyBar is 28 px tall, plus the 4 px gap
 outer.right      = 4
 
 [mode.main.binding]

@@ -12,7 +12,7 @@ some of the keys on every push (screenshots are kept with each run).
 | i3 borders | [JankyBorders](https://github.com/FelixKratz/JankyBorders) | started by AeroSpace |
 | rofi (`Alt+D`) | Raycast, hotkey `Option+D` | Raycast settings |
 | kitty, tmux, nvim, bash | the same, from the Linux repo | see below |
-| i3status | menu bar (SketchyBar later, maybe) | — |
+| i3bar + i3status | [SketchyBar](https://github.com/FelixKratz/SketchyBar): same blocks and colours; the macOS menu bar auto-hides | `sketchybar/` → `~/.config/sketchybar` |
 
 ## Key rules (same on all three platforms)
 
@@ -64,14 +64,15 @@ cd ~/dotfiles-macos
 
 | Command | Does |
 |---|---|
-| `./install.sh` | link `~/.aerospace.toml` and `~/.config/aerospace/scripts` to this repo, run `tweaks.sh` |
-| `./install.sh --deps` | install AeroSpace, JankyBorders, kitty, Raycast, the Nerd Font, the CLI tools and VimCommander first (brew, pipx) |
+| `./install.sh` | link `~/.aerospace.toml`, `~/.config/aerospace/scripts` and `~/.config/sketchybar` to this repo, run `tweaks.sh` |
+| `./install.sh --deps` | install AeroSpace, JankyBorders, SketchyBar, kitty, Raycast, the Nerd Font, the CLI tools and VimCommander first (brew, pipx) |
 | `./install.sh --shared` | link `tmux`, `tmux_workspaces`, `nvim`, `git`, `kitty`, `keys` from the Linux repo with stow |
 
 Like the Linux installer, it never overwrites a real file: it names the one in the way and stops.
 
 `tweaks.sh` (like `tweaks.ps1` on Windows): fast key repeat with no accent picker on held
-keys, no window animations, the Dock auto-hidden. Log out and in once for key repeat.
+keys, no window animations, the Dock and the menu bar auto-hidden (SketchyBar takes the menu bar's
+place; move the mouse to the top edge for an app's menus). Log out and in once for key repeat.
 
 By hand afterwards:
 
