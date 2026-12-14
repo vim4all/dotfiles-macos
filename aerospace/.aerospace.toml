@@ -1,9 +1,13 @@
 # AeroSpace — same keys as i3 (Linux) and GlazeWM (Windows): Option = Alt.
-# Draft written before the Mac arrived; check it against `aerospace --help`.
 # Docs: https://nikitabobko.github.io/AeroSpace/guide
 #
+# Comments: "i3: <i3 key> <i3 action> → <what it does here>". The text after
+# the arrow is what Alt+/ lists for the key (scripts/keys.sh).
+#
 # Not available here: focus parent (i3 Alt+A), tiling <-> floating focus
-# toggle (Alt+Space), scratchpad. Tabbed/stacking map to accordion layouts.
+# toggle (Alt+Space), closing all notifications (Ctrl+Alt+Backspace).
+# Tabbed/stacking map to accordion layouts. Linux-only: gdrive, ytm.
+# Scripts live in aerospace/scripts, linked to ~/.config/aerospace/scripts.
 
 start-at-login = true
 
@@ -21,6 +25,13 @@ default-root-container-layout = 'tiles'
 default-root-container-orientation = 'auto'
 on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 
+# exec-and-forget doesn't read the shell's rc files: put Homebrew and pipx
+# (VimCommander) on PATH for the scripts and commands below.
+[exec]
+inherit-env-vars = true
+[exec.env-vars]
+PATH = '/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local/bin:${HOME}/.local/bin:${PATH}'
+
 [key-mapping]
 preset = 'qwerty'
 
@@ -35,9 +46,50 @@ outer.right      = 4
 
 [mode.main.binding]
 # ── Applications ──────────────────────────────────────────
+# i3: $mod+Return terminal → kitty
 alt-enter   = 'exec-and-forget open -na kitty'
-# Alt+D (program picker): set Raycast's own hotkey to Option+D
+# i3: $mod+p dev-picker claude → project picker, then tmux dev workspace with Claude
+alt-p       = 'exec-and-forget open -na kitty --args "$(command -v bash)" -l "$HOME/.config/tmux_workspaces/dev-picker.sh" --tty claude'
+# i3: $mod+Shift+p dev-picker claude_full → project picker, then tmux dev workspace with Claude full
+alt-shift-p = 'exec-and-forget open -na kitty --args "$(command -v bash)" -l "$HOME/.config/tmux_workspaces/dev-picker.sh" --tty claude_full'
+# i3: $mod+c vimcommander → VimCommander (pipx install, see README)
+alt-c       = 'exec-and-forget vimcommander'
+# i3: $mod+d rofi -show drun → Raycast (program picker)
+alt-d       = 'exec-and-forget open -a Raycast'
+# i3: $mod+o obsidian-toggle.py → Obsidian overlay: floating, centred, 85%; again hides it
+alt-o       = 'exec-and-forget ~/.config/aerospace/scripts/obsidian-toggle.sh'
+# i3: $mod+n quick-capture.sh → quick capture: one line into Obsidian 99_Input/Inbox.md
+alt-n       = 'exec-and-forget ~/.config/aerospace/scripts/quick-capture.sh'
+# i3: $mod+Shift+m media play-pause → media play/pause (media-control, from brew)
+alt-shift-m = 'exec-and-forget media-control toggle-play-pause'
+# i3: $mod+Shift+q kill → close window
 alt-shift-q = 'close'
+
+# ── System (i3's scripts → macOS's own tools) ─────────────
+# i3: $mod+grave toggle-kbd.py → next keyboard layout (sends Ctrl+Space, macOS's input-source key)
+alt-backtick = 'exec-and-forget osascript -e "tell application \"System Events\" to key code 49 using control down"'
+# i3: $mod+Shift+v greenclip → clipboard history (Raycast)
+alt-shift-v = 'exec-and-forget open raycast://extensions/raycast/clipboard-history/clipboard-history'
+# i3: $mod+slash keys → this list of keys (type to filter)
+alt-slash   = 'exec-and-forget ~/.config/aerospace/scripts/keys.sh'
+# i3: $mod+Shift+x lock.sh → lock the Mac (Ctrl+Cmd+Q)
+alt-shift-x = 'exec-and-forget osascript -e "tell application \"System Events\" to keystroke \"q\" using {control down, command down}"'
+# i3: $mod+Shift+s shot → area screenshot to the clipboard
+alt-shift-s = 'exec-and-forget screencapture -ic'
+# i3: $mod+F7 monitors.sh → Displays settings
+alt-f7      = 'exec-and-forget open x-apple.systempreferences:com.apple.Displays-Settings.extension'
+# i3: $mod+F8 rofi-bluetooth → Bluetooth settings
+alt-f8      = 'exec-and-forget open x-apple.systempreferences:com.apple.BluetoothSettings'
+# i3: $mod+BackSpace dunst close → Notification Centre (macOS can't dismiss just the newest)
+alt-backspace       = 'exec-and-forget ~/.config/aerospace/scripts/notification-center.sh'
+# i3: $mod+Shift+BackSpace dunst history → Notification Centre
+alt-shift-backspace = 'exec-and-forget ~/.config/aerospace/scripts/notification-center.sh'
+
+# ── Scratchpad (a hidden workspace "S", like i3's) ────────
+# i3: $mod+Shift+minus move scratchpad → hide the window in the scratchpad
+alt-shift-minus = 'move-node-to-workspace S'
+# i3: $mod+minus scratchpad show → bring the scratchpad window here
+alt-minus       = 'exec-and-forget ~/.config/aerospace/scripts/scratchpad-show.sh'
 
 # ── Focus / move ──────────────────────────────────────────
 alt-h = 'focus left'
@@ -94,7 +146,12 @@ alt-shift-9 = 'move-node-to-workspace 9'
 alt-shift-0 = 'move-node-to-workspace 10'
 
 # ── WM control ────────────────────────────────────────────
+# i3: $mod+Shift+c reload → reload this config
 alt-shift-c = 'reload-config'
+# i3: $mod+Shift+r restart → reload this config (AeroSpace keeps the windows either way)
+alt-shift-r = 'reload-config'
+# i3: $mod+Shift+e exit → quit AeroSpace, after asking: E confirms, Esc cancels
+alt-shift-e = 'mode exit'
 
 # i3 mode "resize": h/l shrink/grow width, k/j shrink/grow height
 [mode.resize.binding]
@@ -109,3 +166,41 @@ right = 'resize width +50'
 enter = 'mode main'
 esc   = 'mode main'
 alt-r = 'mode main'
+
+# Alt+Shift+E: E quits AeroSpace (windows stay where they are), anything else cancels
+[mode.exit.binding]
+e           = ['mode main', 'exec-and-forget osascript -e "quit app \"AeroSpace\""']
+esc         = 'mode main'
+enter       = 'mode main'
+alt-shift-e = 'mode main'
+
+# ── Window rules (i3's assign / for_window) ───────────────
+# Chat on 5, media on 6, EDA on 7 (i3: 5: chat, 6: media, 7: eda)
+[[on-window-detected]]
+if.app-id = 'ru.keepcoder.Telegram'
+run = 'move-node-to-workspace 5'
+[[on-window-detected]]
+if.app-id = 'com.hnc.Discord'
+run = 'move-node-to-workspace 5'
+[[on-window-detected]]
+if.app-id = 'org.mozilla.thunderbird'
+run = 'move-node-to-workspace 5'
+
+[[on-window-detected]]
+if.app-name-regex-substring = '^(mpv|vlc|spotify)$'
+run = 'move-node-to-workspace 6'
+
+[[on-window-detected]]
+if.app-name-regex-substring = '^(kicad|eeschema|pcbnew|gerbview|stm32cubeide|stm32cubemx|logic|logic2|arduino ide)$'
+run = 'move-node-to-workspace 7'
+
+# i3: Obsidian starts floating in the scratchpad; Alt+O brings it up
+[[on-window-detected]]
+if.app-id = 'md.obsidian'
+run = ['layout floating', 'move-node-to-workspace S']
+
+# The Alt+/ list floats on top, like rofi
+[[on-window-detected]]
+if.app-id = 'net.kovidgoyal.kitty'
+if.window-title-regex-substring = '^AeroSpace keys$'
+run = 'layout floating'

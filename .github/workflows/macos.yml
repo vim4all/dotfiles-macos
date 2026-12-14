@@ -1,0 +1,46 @@
+# Runs the macOS setup on a real Mac (GitHub's macOS runner): static checks,
+# ./install.sh --deps --shared, then AeroSpace itself with a few keys pressed.
+# Screenshots of the desktop are kept as the run's "screenshots" artifact.
+name: macOS
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  install-and-run:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: dotfiles-macos }
+
+      - name: Clone the Linux and Windows repos next to it
+        run: |
+          git clone --depth 1 https://github.com/vim4all/dotfiles.git dotfiles
+          git clone --depth 1 https://github.com/vim4all/dotfiles-windows.git dotfiles-windows
+
+      - name: Static checks
+        working-directory: dotfiles-macos
+        run: |
+          for f in install.sh sync.sh tweaks.sh aerospace/scripts/*.sh tests/*.sh; do bash -n "$f"; done
+          command -v shellcheck >/dev/null || brew install shellcheck
+          shellcheck -S warning install.sh tweaks.sh aerospace/scripts/*.sh tests/*.sh
+          python3 -c "import tomllib; tomllib.load(open('aerospace/.aerospace.toml','rb')); print('TOML ok')"
+          python3 ../dotfiles/tools/keymap-check.py --root ..
+
+      - name: install.sh --deps --shared
+        working-directory: dotfiles-macos
+        run: ./install.sh --deps --shared
+
+      - name: Run AeroSpace and press keys
+        working-directory: dotfiles-macos
+        run: tests/ci-smoke.sh "$RUNNER_TEMP/shots"
+
+      - name: Keep screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/shots
+          if-no-files-found: ignore

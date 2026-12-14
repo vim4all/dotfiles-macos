@@ -2,7 +2,9 @@
 
 The macOS side of my desktop: the same keys and look as the
 [Linux dotfiles](https://github.com/vim4all/dotfiles) (i3) and the
-[Windows ones](https://github.com/vim4all/dotfiles-windows) (GlazeWM). Draft — written before the Mac arrived; test and adjust.
+[Windows ones](https://github.com/vim4all/dotfiles-windows) (GlazeWM). Not yet used on a Mac of my own: the
+[macOS workflow](.github/workflows/macos.yml) installs it on GitHub's macOS runner, starts AeroSpace and presses
+some of the keys on every push (screenshots are kept with each run).
 
 | Linux (i3) | macOS | Config |
 |---|---|---|
@@ -22,9 +24,32 @@ The macOS side of my desktop: the same keys and look as the
 | `Ctrl+a`, then `Ctrl`+letter | tmux itself | windows, splits, sessions |
 | `Cmd` | macOS and apps | copy, paste, quit … unchanged |
 
-The AeroSpace keys match GlazeWM / i3 (see `aerospace/.aerospace.toml`);
+The AeroSpace keys match GlazeWM / i3 (see `aerospace/.aerospace.toml`; `Option+/` lists them);
 `Option+W` / `Option+S` give accordion layouts, the closest thing to i3's
 tabbed / stacking.
+
+| Key | Does | How |
+|---|---|---|
+| `Option+D` | program picker | Raycast |
+| `Option+P` / `Option+Shift+P` | project picker → tmux dev workspace with Claude | kitty + `dev-picker.sh --tty` from the Linux repo |
+| `Option+C` | VimCommander | `pipx install` (done by `--deps`) |
+| `Option+O` | Obsidian overlay: floating, centred, 85%; again hides it | `scripts/obsidian-toggle.sh` |
+| `Option+N` | quick capture: one line into the Obsidian inbox | `scripts/quick-capture.sh`; vault: `$OBSIDIAN_VAULT`, else `~/Documents/RemoteKnowledgeBase` |
+| `Option+Shift+-` / `Option+-` | scratchpad: hide window / bring it back | hidden workspace `S`, `scripts/scratchpad-show.sh` |
+| `Option+/` | searchable list of these keys | `scripts/keys.sh` (fzf in a floating kitty) |
+| `` Option+` `` | next keyboard layout | sends `Ctrl+Space` |
+| `Option+Shift+V` | clipboard history | Raycast Clipboard History |
+| `Option+Shift+M` | media play/pause | `media-control` (brew) |
+| `Option+Shift+S` | area screenshot to the clipboard | `screencapture -ic` |
+| `Option+Shift+X` | lock | `Ctrl+Cmd+Q` |
+| `Option+F7` / `Option+F8` | Displays / Bluetooth settings | System Settings |
+| `Option+Backspace` | Notification Centre | `scripts/notification-center.sh` |
+| `Option+Shift+E` | quit AeroSpace: `E` confirms, `Esc` cancels | mode `exit` |
+
+Windows are sent to the same workspaces as on i3: chat apps to 5, media to 6, EDA tools to 7.
+
+Not available on macOS: focus parent (`Alt+A`), tiling ↔ floating focus (`Alt+Space`),
+closing all notifications; `gdrive` and `ytm` are Linux-only.
 
 ## Install
 
@@ -39,15 +64,18 @@ cd ~/dotfiles-macos
 
 | Command | Does |
 |---|---|
-| `./install.sh` | link `~/.aerospace.toml` to this repo |
-| `./install.sh --deps` | install AeroSpace, JankyBorders, kitty, Raycast, the Nerd Font and the CLI tools first (brew) |
+| `./install.sh` | link `~/.aerospace.toml` and `~/.config/aerospace/scripts` to this repo, run `tweaks.sh` |
+| `./install.sh --deps` | install AeroSpace, JankyBorders, kitty, Raycast, the Nerd Font, the CLI tools and VimCommander first (brew, pipx) |
 | `./install.sh --shared` | link `tmux`, `tmux_workspaces`, `nvim`, `git`, `kitty`, `keys` from the Linux repo with stow |
 
 Like the Linux installer, it never overwrites a real file: it names the one in the way and stops.
 
+`tweaks.sh` (like `tweaks.ps1` on Windows): fast key repeat with no accent picker on held
+keys, no window animations, the Dock auto-hidden. Log out and in once for key repeat.
+
 By hand afterwards:
 
-- **Raycast:** hotkey `Option+D` (the program picker).
+- **Raycast:** keep its hotkey off `Option+D` (AeroSpace opens Raycast on that key), and keep its Clipboard History extension on.
 - **Privacy & Security → Accessibility:** allow AeroSpace.
 - **Keyboard → Shortcuts → Mission Control:** turn off `Ctrl+←/→/↑/↓`, so
   Ctrl+arrows reach the shell (word moves).

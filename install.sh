@@ -1,7 +1,7 @@
 #!/bin/bash
 # Set up these dotfiles on macOS.
-#   ./install.sh            link ~/.aerospace.toml to this repo
-#   ./install.sh --deps     also install AeroSpace, JankyBorders, kitty, Raycast and the CLI tools (Homebrew)
+#   ./install.sh            link ~/.aerospace.toml and its scripts to this repo, apply tweaks.sh
+#   ./install.sh --deps     also install AeroSpace, JankyBorders, kitty, Raycast, the CLI tools and VimCommander
 #   ./install.sh --shared   also link tmux, nvim, git, kitty, keys from the Linux repo (found by ./sync.sh)
 set -euo pipefail
 cd "$(dirname "$(realpath "$0")")"
@@ -19,8 +19,10 @@ done
 if [ "$DEPS" = 1 ]; then
   command -v brew >/dev/null || { echo "Install Homebrew first: https://brew.sh"; exit 1; }
   brew install --cask nikitabobko/tap/aerospace kitty raycast font-jetbrains-mono-nerd-font
-  brew install FelixKratz/formulae/borders tmux neovim fzf fd bat ripgrep zoxide \
-    lazygit vifm stow git-delta direnv
+  brew install FelixKratz/formulae/borders ungive/media-control/media-control tmux neovim \
+    fzf fd bat ripgrep zoxide lazygit vifm stow git-delta direnv bash pipx
+  # VimCommander (Alt+C), from its repo
+  command -v vimcommander >/dev/null || pipx install git+https://github.com/vim4all/VimCommander.git
   [ -d ~/.tmux/plugins/tpm ] || git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
 fi
 
@@ -34,6 +36,9 @@ link() {
   echo "linked $dst"
 }
 link aerospace/.aerospace.toml ~/.aerospace.toml
+mkdir -p ~/.config/aerospace
+link aerospace/scripts ~/.config/aerospace/scripts
+./tweaks.sh
 
 if [ "$SHARED" = 1 ]; then
   linux=""
@@ -60,5 +65,6 @@ By hand (macOS has no stable command line for these):
   - Raycast: hotkey Option+D (the program picker, like Alt+D on i3 / GlazeWM)
   - System Settings → Keyboard → Shortcuts → Mission Control: turn off Ctrl+arrows
   - System Settings → Privacy & Security → Accessibility: allow AeroSpace
+  - Raycast: keep its Clipboard History extension on (Alt+Shift+V opens it)
   - tmux plugins: open tmux and press Ctrl+a I
 EOF
