@@ -102,18 +102,28 @@ check "key list has Alt+Enter, Alt+O and resize keys" list_ok
 echo "$list" | head -5
 pkill -f 'kitty --title AeroSpace keys' 2>/dev/null || true
 
-# Alt+N: quick capture asks for a line and appends it to the inbox. This also
-# checks that no macOS permission prompt (Automation of System Events) blocks it.
+# Alt+N: quick capture opens fzf in a floating kitty. As for Alt+/, kitty
+# can't open a window here: check that it was started for it, then run the
+# prompt itself in tmux (a real terminal), type a line and press Enter.
 inbox=~/Documents/RemoteKnowledgeBase/99_Input/Inbox.md
 note="ci capture $RANDOM"
 key 45 "option down"
-dialog_up() { pgrep -f 'quick-capture.sh' >/dev/null; }
-for _ in $(seq 10); do dialog_up && break; sleep 1; done
+qc_started() { pgrep -f 'kitty --title Quick capture' >/dev/null; }
+for _ in $(seq 10); do qc_started && break; sleep 1; done
+check "Alt+N → kitty started for quick capture" qc_started
+pkill -f 'kitty --title Quick capture' 2>/dev/null || true
+tmux new -d -s qc -x 90 -y 14 ~/.config/aerospace/scripts/quick-capture.sh --tty
 sleep 2
-osascript -e "tell application \"System Events\" to keystroke \"$note\"" -e 'tell application "System Events" to key code 36'
+tmux send-keys -t qc "$note" Enter
 captured() { grep -q -- "$note" "$inbox" 2>/dev/null; }
 for _ in $(seq 10); do captured && break; sleep 1; done
-check "Alt+N → line added to the Obsidian inbox" captured
+check "quick capture: Enter adds the line to the Obsidian inbox" captured
+tmux new -d -s qc2 -x 90 -y 14 ~/.config/aerospace/scripts/quick-capture.sh --tty
+sleep 2
+tmux send-keys -t qc2 "not this" Escape
+sleep 2
+check "quick capture: Esc adds nothing" test "$(grep -c 'not this' "$inbox")" = 0
+tmux kill-session -t qc 2>/dev/null; tmux kill-session -t qc2 2>/dev/null || true
 shot 07-quick-capture
 
 # Alt+Shift+E then Esc: the exit mode cancels and AeroSpace keeps running.
