@@ -12,6 +12,7 @@ sudo dscl . -passwd /Users/runner "$VNC_PASSWORD" 2>/dev/null || echo "could not
 sudo defaults write /Library/Preferences/com.apple.RemoteManagement VNCAlwaysStartOnConsole -bool true
 sudo pmset -a displaysleep 0 sleep 0 2>/dev/null
 nohup caffeinate -dimsu >/dev/null 2>&1 &
+defaults -currentHost write com.apple.screensaver idleTime -int 0   # no screen saver
 # Screen Sharing's own processes need Screen Recording (else they send a black
 # picture) and Accessibility / PostEvent (to type and click). System Settings
 # grants these when Screen Sharing is turned on there; from a script it

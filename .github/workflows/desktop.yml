@@ -45,6 +45,12 @@ jobs:
           # the runner image's own ~/.gitconfig, if any, would block linking ours
           [ -f ~/.gitconfig ] && [ ! -L ~/.gitconfig ] && mv ~/.gitconfig ~/.gitconfig.runner || true
 
+      # First, so the display is kept awake from the start: if it sleeps during
+      # the install, Screen Sharing shows a black virtual screen instead
+      - name: Turn on Screen Sharing
+        env: { VNC_PASSWORD: '${{ secrets.VNC_PASSWORD }}' }
+        run: dotfiles-macos/tests/logged.sh screen-sharing dotfiles-macos/tests/screen-sharing.sh
+
       - name: install.sh --deps --shared
         if: inputs.install
         continue-on-error: true
@@ -58,15 +64,12 @@ jobs:
           dotfiles-macos/tests/grant-accessibility.sh
           open -a AeroSpace
 
-      - name: Turn on Screen Sharing
-        env: { VNC_PASSWORD: '${{ secrets.VNC_PASSWORD }}' }
-        run: dotfiles-macos/tests/logged.sh screen-sharing dotfiles-macos/tests/screen-sharing.sh
-
       # Is there a picture to send at all? The screenshot is kept as an artifact;
       # an all-black screen compresses to a few KB.
       - name: Check the screen
         continue-on-error: true
         run: |
+          caffeinate -u -t 3   # wake the display, in case it slept anyway
           mkdir -p "$RUNNER_TEMP/shots"
           screencapture -x "$RUNNER_TEMP/shots/desktop.png"
           size=$(stat -f %z "$RUNNER_TEMP/shots/desktop.png" 2>/dev/null || echo 0)
