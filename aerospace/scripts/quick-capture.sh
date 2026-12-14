@@ -28,9 +28,9 @@ esac
 
 # The latest lines of the inbox, newest first, for context only (--disabled:
 # typing doesn't filter them, and Enter always takes what was typed)
-recent() { [ -f "$INBOX" ] && grep '^- ' "$INBOX" | tail -n 10 | tail -r 2>/dev/null || true; }
+recent() { [ -f "$INBOX" ] && grep '^- ' "$INBOX" | tail -n 10 | awk '{ l[NR] = $0 } END { for (i = NR; i > 0; i--) print l[i] }' || true; }
 text=$(recent | fzf --disabled --print-query --bind 'enter:print-query' --no-sort \
-  --layout=reverse --info=hidden --pointer=' ' --prompt 'capture ▸ ' \
+  --layout=reverse --info=hidden --pointer=' ' --gutter=' ' --prompt 'capture ▸ ' \
   --header "→ ${INBOX#"$VAULT"/}   Enter saves · Esc cancels" \
   --color='bg+:-1,fg:#6c7086,fg+:#6c7086,hl:#6c7086,hl+:#6c7086,header:#89b4fa,prompt:#cba6f7,query:#cdd6f4,border:#cba6f7' \
   --border=rounded --border-label ' Quick capture ' --border-label-pos=3) || exit 0
