@@ -38,7 +38,7 @@ aerospace list-windows --all
 shot 02-windows
 
 # SketchyBar (started by AeroSpace): running, with the focused workspace shown
-bar_item_shows() { sketchybar --query "$1" 2>/dev/null | grep -q '"drawing": "on"'; }
+bar_item_shows() { grep -q '"drawing": "on"' <<< "$(sketchybar --query "$1" 2>/dev/null)"; }
 for _ in $(seq 10); do pgrep -x sketchybar >/dev/null && break; sleep 1; done
 sleep 3
 check "SketchyBar is running" pgrep -x sketchybar
