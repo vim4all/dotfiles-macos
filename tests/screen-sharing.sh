@@ -7,6 +7,11 @@ set -u
 # The runner user ("runner") gets the same password, so viewers that ask for a
 # user name (Apple's own login) work too, and so does the lock screen
 sudo dscl . -passwd /Users/runner "$VNC_PASSWORD" 2>/dev/null || echo "could not set the runner user's password"
+# Show the console (the runner's logged-in desktop) instead of a separate,
+# black virtual session, and keep the display awake
+sudo defaults write /Library/Preferences/com.apple.RemoteManagement VNCAlwaysStartOnConsole -bool true
+sudo pmset -a displaysleep 0 sleep 0 2>/dev/null
+nohup caffeinate -dimsu >/dev/null 2>&1 &
 ks=/System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart
 sudo "$ks" -activate -configure -access -on -privs -all -restart -agent \
   -clientopts -setvnclegacy -vnclegacy yes -setvncpw -vncpw "$VNC_PASSWORD" >/dev/null || echo "kickstart failed"
