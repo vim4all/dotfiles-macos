@@ -88,6 +88,25 @@ left Option = Alt in the terminal, right Option still types special characters.
 `bash` and the Linux `install.sh` assume Ubuntu (apt, fdfind, batcat, xclip), so they
 are not linked here; macOS uses zsh by default.
 
+## Testing without a Mac: GitHub's macOS runner
+
+- **Every push:** [`macos.yml`](.github/workflows/macos.yml) runs `install.sh --deps --shared`
+  on a GitHub Mac, starts AeroSpace and presses keys (`tests/ci-smoke.sh`); a failing
+  step's output shows up as an annotation on the run.
+- **By hand, a desktop over VNC:** [`desktop.yml`](.github/workflows/desktop.yml)
+  (Actions → Desktop → Run workflow). The Mac joins your tailnet and turns on Screen
+  Sharing; connect a VNC viewer to the `100.x.x.x:5900` address the run prints, user
+  `runner`, password = the `VNC_PASSWORD` secret. Needs two repo secrets:
+  `TS_AUTHKEY` (a reusable, ephemeral Tailscale **auth** key, `tskey-auth-…`) and
+  `VNC_PASSWORD` (8 characters). Cancel the run to end it; the Mac is wiped.
+  - Pick `macos-15` (Apple silicon): Homebrew has no prebuilt packages for Intel,
+    so `macos-15-intel` compiles everything and takes over an hour.
+  - Without install ticked it's ready in ~2 minutes, with it in ~10.
+  - kitty can't open windows there (the virtual Mac has no OpenGL 3.3): use Terminal.
+  - On Windows, pause GlazeWM (`Alt+Shift+Escape`) so Alt keys reach the Mac.
+  - The VNC cursor is a small dot: in TigerVNC untick Options → Input → "Show dot when no cursor".
+  - Don't press `Option+Shift+X` (lock) unless you know the password you set.
+
 ## Keeping the three repos in step
 
 ```bash
