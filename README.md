@@ -104,6 +104,9 @@ are not linked here; macOS uses zsh by default.
   - Without install ticked it's ready in ~2 minutes, with it in ~10.
   - kitty can't open windows there (the virtual Mac has no OpenGL 3.3): use Terminal.
   - On Windows, pause GlazeWM (`Alt+Shift+Escape`) so Alt keys reach the Mac.
+  - Screen Sharing receives the PC's Alt as Cmd (nothing arrives as Option), so on the
+    runner `tests/vnc-keys.sh` gives each `alt-…` binding a `cmd-…` twin: press Alt as
+    usual. Not for `C` and `V` (Cmd+C / Cmd+V stay copy and paste).
   - The VNC cursor is a small dot: in TigerVNC untick Options → Input → "Show dot when no cursor".
   - Don't press `Option+Shift+X` (lock) unless you know the password you set.
 

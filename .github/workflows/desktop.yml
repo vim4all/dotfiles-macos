@@ -63,6 +63,8 @@ jobs:
         run: |
           dotfiles-macos/tests/grant-accessibility.sh
           open -a AeroSpace
+          sleep 5
+          dotfiles-macos/tests/vnc-keys.sh   # Alt over VNC arrives as Cmd
 
       # Is there a picture to send at all? The screenshot is kept as an artifact;
       # an all-black screen compresses to a few KB.
