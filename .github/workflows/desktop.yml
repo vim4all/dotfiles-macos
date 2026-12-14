@@ -47,6 +47,8 @@ jobs:
           git clone --depth 1 https://github.com/vim4all/dotfiles-windows.git dotfiles-windows
           # the runner image's own ~/.gitconfig, if any, would block linking ours
           [ -f ~/.gitconfig ] && [ ! -L ~/.gitconfig ] && mv ~/.gitconfig ~/.gitconfig.runner || true
+          # likewise its shell files, which would block linking bash (kept as *.runner)
+          for f in .bashrc .bash_profile .profile; do [ -f ~/$f ] && [ ! -L ~/$f ] && mv ~/$f ~/$f.runner; done; true
 
       # First, so the display is kept awake from the start: if it sleeps during
       # the install, Screen Sharing shows a black virtual screen instead
@@ -108,4 +110,15 @@ jobs:
           echo "::notice title=VNC::Connect to ${ip}:5900 (or gh-macos-${GITHUB_RUN_ID}:5900) for ${MINUTES} minutes"
           echo "VNC: ${ip}:5900 — open for ${MINUTES} minutes" >> "$GITHUB_STEP_SUMMARY"
           m=$MINUTES; [ "$m" -gt 340 ] && m=340
-          sleep $((m * 60))
+          # Over SSH, commands run as children of sshd, which has no desktop
+          # permissions. Scripts put in ~/.desktop-queue/<name>.sh run here instead,
+          # with the runner's own (as CI does); output in <name>.out, then <name>.done.
+          q=~/.desktop-queue; mkdir -p "$q"; end=$((SECONDS + m * 60))
+          while [ $SECONDS -lt $end ]; do
+            for f in "$q"/*.sh; do
+              [ -e "$f" ] || continue
+              n=${f%.sh}; mv "$f" "$n.run"
+              ( PATH=/opt/homebrew/bin:/opt/homebrew/sbin:$HOME/.local/bin:$PATH timeout 300 bash "$n.run" > "$n.out" 2>&1; echo "exit $?" >> "$n.out"; touch "$n.done" ) &
+            done
+            sleep 0.5
+          done

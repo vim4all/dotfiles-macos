@@ -4,8 +4,8 @@
 # Comments: "i3: <i3 key> <i3 action> → <what it does here>". The text after
 # the arrow is what Alt+/ lists for the key (scripts/keys.sh).
 #
-# Not available here: focus parent (i3 Alt+A), tiling <-> floating focus
-# toggle (Alt+Space), closing all notifications (Ctrl+Alt+Backspace).
+# Not available here: focus parent (i3 Alt+A), closing all notifications
+# (Ctrl+Alt+Backspace).
 # Tabbed/stacking map to accordion layouts. Linux-only: gdrive, ytm.
 # Scripts live in aerospace/scripts, linked to ~/.config/aerospace/scripts.
 
@@ -64,6 +64,8 @@ alt-shift-p = 'exec-and-forget open -na kitty --args "$(command -v bash)" -l "$H
 alt-c       = 'exec-and-forget vimcommander'
 # i3: $mod+d rofi -show drun → Raycast (program picker)
 alt-d       = 'exec-and-forget open -a Raycast'
+# i3: $mod+Tab rofi -show window → window picker (Raycast Switch Windows)
+alt-tab     = 'exec-and-forget open raycast://extensions/raycast/navigation/switch-windows'
 # i3: $mod+o obsidian-toggle.py → Obsidian overlay: floating, centred, 85%; again hides it
 alt-o       = 'exec-and-forget ~/.config/aerospace/scripts/obsidian-toggle.sh'
 # i3: $mod+n quick-capture.sh → quick capture: one line into Obsidian 99_Input/Inbox.md
@@ -126,6 +128,8 @@ alt-w = 'layout h_accordion'                  # i3: layout tabbed
 alt-s = 'layout v_accordion'                  # i3: layout stacking
 alt-f = 'fullscreen'
 alt-shift-space = 'layout floating tiling'    # i3: floating toggle
+# i3: $mod+space focus mode_toggle → focus between tiling and floating windows
+alt-space   = 'exec-and-forget ~/.config/aerospace/scripts/focus-mode-toggle.sh'
 alt-r = 'mode resize'
 
 # ── Workspaces ────────────────────────────────────────────
@@ -185,14 +189,15 @@ alt-shift-e = 'mode main'
 # ── Window rules (i3's assign / for_window) ───────────────
 # Chat on 5, media on 6, EDA on 7 (i3: 5: chat, 6: media, 7: eda)
 [[on-window-detected]]
+# i3 makes 5 and 7 tabbed: the accordion here (Alt+E goes back to tiles)
 if.app-id = 'ru.keepcoder.Telegram'
-run = 'move-node-to-workspace 5'
+run = ['move-node-to-workspace 5', 'layout h_accordion']
 [[on-window-detected]]
 if.app-id = 'com.hnc.Discord'
-run = 'move-node-to-workspace 5'
+run = ['move-node-to-workspace 5', 'layout h_accordion']
 [[on-window-detected]]
 if.app-id = 'org.mozilla.thunderbird'
-run = 'move-node-to-workspace 5'
+run = ['move-node-to-workspace 5', 'layout h_accordion']
 
 [[on-window-detected]]
 if.app-name-regex-substring = '^(mpv|vlc|spotify)$'
@@ -200,7 +205,7 @@ run = 'move-node-to-workspace 6'
 
 [[on-window-detected]]
 if.app-name-regex-substring = '^(kicad|eeschema|pcbnew|gerbview|stm32cubeide|stm32cubemx|logic|logic2|arduino ide)$'
-run = 'move-node-to-workspace 7'
+run = ['move-node-to-workspace 7', 'layout h_accordion']
 
 # i3: Obsidian starts floating in the scratchpad; Alt+O brings it up
 [[on-window-detected]]
