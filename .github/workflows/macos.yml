@@ -27,6 +27,8 @@ jobs:
           git clone --depth 1 https://github.com/vim4all/dotfiles-windows.git dotfiles-windows
           # the runner image's own ~/.gitconfig, if any, would block linking ours
           [ -f ~/.gitconfig ] && [ ! -L ~/.gitconfig ] && mv ~/.gitconfig ~/.gitconfig.runner || true
+          # likewise its shell files, which would block linking bash (kept as *.runner)
+          for f in .bashrc .bash_profile .profile; do [ -f ~/$f ] && [ ! -L ~/$f ] && mv ~/$f ~/$f.runner; done; true
 
       - name: Static checks
         working-directory: dotfiles-macos

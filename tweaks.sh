@@ -25,4 +25,10 @@ killall Dock 2>/dev/null || true
 osascript -e 'tell application "System Events" to tell dock preferences to set autohide menu bar to true' 2>/dev/null \
   || defaults write -g _HIHideMenuBar -bool true
 
-echo "macOS tweaks: key repeat, no window animations, Dock and menu bar auto-hidden (log out and in for key repeat)"
+# Wallpaper: the same Catppuccin picture as i3 (feh) on Linux
+w=~/Pictures/wallpapers/astronaut-station.png
+[ -s "$w" ] || curl -sfL --create-dirs -o "$w" \
+  https://raw.githubusercontent.com/orangci/walls-catppuccin-mocha/master/space.png || true
+[ -s "$w" ] && osascript -e "tell application \"System Events\" to tell every desktop to set picture to POSIX file \"$w\"" 2>/dev/null || true
+
+echo "macOS tweaks: key repeat, no window animations, Dock and menu bar auto-hidden, wallpaper (log out and in for key repeat)"

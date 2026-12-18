@@ -2,7 +2,8 @@
 # Set up these dotfiles on macOS.
 #   ./install.sh            link ~/.aerospace.toml, its scripts and SketchyBar to this repo, apply tweaks.sh
 #   ./install.sh --deps     also install AeroSpace, JankyBorders, SketchyBar, kitty, Raycast, the CLI tools and VimCommander
-#   ./install.sh --shared   also link tmux, nvim, git, kitty, keys from the Linux repo (found by ./sync.sh)
+#   ./install.sh --shared   also link bash, tmux, nvim, git, kitty, keys, clip from the Linux repo (found by ./sync.sh)
+#                           and make Homebrew's bash the login shell
 set -euo pipefail
 cd "$(dirname "$(realpath "$0")")"
 
@@ -20,7 +21,7 @@ if [ "$DEPS" = 1 ]; then
   command -v brew >/dev/null || { echo "Install Homebrew first: https://brew.sh"; exit 1; }
   brew install --cask nikitabobko/tap/aerospace kitty raycast font-jetbrains-mono-nerd-font
   brew install FelixKratz/formulae/borders FelixKratz/formulae/sketchybar media-control tmux neovim \
-    fzf fd bat ripgrep zoxide lazygit vifm stow git-delta direnv bash pipx
+    fzf fd bat ripgrep zoxide lazygit vifm stow git-delta direnv bash bash-completion@2 pipx
   # VimCommander (Alt+C), from its repo
   command -v vimcommander >/dev/null || pipx install git+https://github.com/vim4all/VimCommander.git
   [ -d ~/.tmux/plugins/tpm ] || git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
@@ -49,8 +50,12 @@ if [ "$SHARED" = 1 ]; then
   [ -n "$linux" ] || { echo "Linux repo not found next to this one — run ./sync.sh --clone first"; exit 1; }
   command -v stow >/dev/null || { echo "stow is missing: ./install.sh --deps"; exit 1; }
   git -C "$linux" submodule update --init --recursive
-  # The parts of the Linux repo that work on macOS as-is; bash/i3/... stay Linux-only
-  PKGS=(tmux tmux_workspaces nvim git kitty keys)
+  # The parts of the Linux repo that work on macOS as-is; i3/rofi/dunst/... stay Linux-only
+  PKGS=(bash tmux tmux_workspaces nvim git kitty keys clip)
+  # bash reads ~/.bash_profile instead of ~/.profile (ours) if there is one
+  if [ -e ~/.bash_profile ] && [ ! -L ~/.bash_profile ]; then
+    echo "$HOME/.bash_profile exists: bash would skip ~/.profile — merge it into ~/.bashrc.local and move it away"; exit 1
+  fi
   if ! stow --no --verbose=0 -d "$linux" -t "$HOME" "${PKGS[@]}" 2>/tmp/stow-check.$$; then
     echo "These files already exist in \$HOME — move them away and run again:"
     grep -E "existing target|cannot stow" /tmp/stow-check.$$ || cat /tmp/stow-check.$$
@@ -59,6 +64,13 @@ if [ "$SHARED" = 1 ]; then
   rm -f /tmp/stow-check.$$
   stow --restow -d "$linux" -t "$HOME" "${PKGS[@]}"
   echo "linked from $linux: ${PKGS[*]}"
+  # The same shell as on Linux: Homebrew's bash 5 (macOS's own is 3.2, too old for the config)
+  b=$(brew --prefix 2>/dev/null)/bin/bash
+  if [ -x "$b" ] && [ "$(dscl . -read ~ UserShell 2>/dev/null | awk '{print $2}')" != "$b" ]; then
+    { grep -qx "$b" /etc/shells || echo "$b" | sudo tee -a /etc/shells >/dev/null; } &&
+      sudo chsh -s "$b" "$USER" && echo "login shell: $b (new terminals)" ||
+      echo "could not make $b the login shell: chsh -s $b"
+  fi
   [ -f ~/.gitconfig.local ] || printf '[user]\n\tname = %s\n\temail = %s\n' "$(whoami)" "you@example.com" > ~/.gitconfig.local
 fi
 
