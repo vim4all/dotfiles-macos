@@ -1,8 +1,10 @@
 #!/bin/bash
 # SketchyBar: the same bar as i3 on Linux and Zebar on Windows.
 # Left: workspaces that have windows plus the focused one, then the AeroSpace
-# mode (resize / exit) in peach. Right, like i3status: network · battery ·
-# memory · cpu · volume · keyboard layout · clock, separated by " | ".
+# mode (resize / exit) in peach. Right, like i3status: focus mode · inbox ·
+# network · battery · memory · cpu · volume · keyboard layout · break nudge ·
+# Pomodoro · clock, separated by " | ". Focus mode, inbox, nudge and Pomodoro
+# show only when there is something to show (plugins/desk.py).
 # Colours: Catppuccin Mocha, as in i3's bar { colors { ... } }.
 # Started by AeroSpace (after-startup-command); reload with `sketchybar --reload`.
 source "$CONFIG_DIR/env.sh"
@@ -21,7 +23,8 @@ sketchybar --bar position=top height=28 color="$MANTLE" shadow=off sticky=on \
 # macOS's own notification when the keyboard layout changes.
 sketchybar --add event aerospace_workspace_change \
            --add event aerospace_mode_change \
-           --add event input_change AppleSelectedInputSourcesChangedNotification
+           --add event input_change AppleSelectedInputSourcesChangedNotification \
+           --add event desk_update
 
 # ── Left: workspaces (i3 names) ──────────────────────────────────────────
 names=("" "1: dev" "2: dev" "3: ref" "4: web" "5: chat" "6: media" "7: eda" "8" "9" "10: sys")
@@ -52,6 +55,17 @@ sep() { sketchybar --add item "sep.$1" right --set "sep.$1" icon.drawing=off lab
 
 sketchybar --add item clock right --set clock icon="󰅐" update_freq=1 script="$P/clock.sh"
 sep clock
+# desk.py's items: shown and hidden (with their separators) by the hidden `desk`
+# item. Items are added right to left, so a separator added after its item sits
+# left of it; `desk_item NAME first` puts it right of it (the group's left end).
+desk_item() {
+  [ "${2:-}" = first ] && sep "$1"
+  sketchybar --add item "$1" right --set "$1" drawing=off click_script="$P/desk-click.sh $1"
+  [ "${2:-}" = first ] || sep "$1"
+  sketchybar --set "sep.$1" drawing=off
+}
+desk_item pom
+desk_item nudge
 sketchybar --add item layout right --set layout icon="󰌌" script="$P/layout.sh" \
            --subscribe layout input_change
 sep layout
@@ -67,5 +81,9 @@ sketchybar --add item battery right --set battery update_freq=30 script="$P/batt
 sep battery
 sketchybar --add item network right --set network update_freq=5 script="$P/network.sh" \
            --subscribe network wifi_change system_woke
+desk_item inbox first
+desk_item focus first
+sketchybar --add item desk right --set desk drawing=off updates=on update_freq=2 script="$P/desk.sh" \
+           --subscribe desk desk_update system_woke
 
 sketchybar --update

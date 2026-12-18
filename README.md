@@ -38,6 +38,8 @@ tabbed / stacking.
 | `Option+N` | quick capture: one line into the Obsidian inbox (fzf in a floating kitty, latest lines below) | `scripts/quick-capture.sh`; vault: `$OBSIDIAN_VAULT`, else `~/Documents/RemoteKnowledgeBase` |
 | `Option+Shift+-` / `Option+-` | scratchpad: hide window / bring it back (again: hides it) | hidden workspace `S`, `scripts/scratchpad-show.sh` |
 | `Option+Space` | focus: tiled ↔ floating windows | `scripts/focus-mode-toggle.sh` |
+| `Option+Esc` | back to the previous **window**, on any workspace (again: return) | `focus-back-and-forth` |
+| `Option+Shift+F` | focus mode: fullscreen + Do Not Disturb + a Pomodoro; off on the same key, or by itself when the work phase ends (or after 3 h) | `scripts/focus-mode.sh`; Do Not Disturb needs two shortcuts in the Shortcuts app, `Focus mode on` / `Focus mode off`, each one "Set Focus" action (see the script) |
 | `Option+/` | searchable list of these keys | `scripts/keys.sh` (fzf in a floating kitty) |
 | `` Option+` `` | next keyboard layout | sends `Ctrl+Space` |
 | `Option+Shift+V` | clipboard history | Raycast Clipboard History |
@@ -47,10 +49,18 @@ tabbed / stacking.
 | `Option+F7` / `Option+F8` | Displays / Bluetooth settings | System Settings |
 | `Option+Backspace` | Notification Centre | `scripts/notification-center.sh` |
 | `Option+Shift+E` | quit AeroSpace: `E` confirms, `Esc` cancels | mode `exit` |
+| `Option+Shift+Esc` | pause all AeroSpace keys until pressed again (VNC, VMs, remote desktops) | mode `passthrough` |
 
 Windows are sent to the same workspaces as on i3: chat apps to 5, media to 6, EDA tools to 7;
 5 and 7 open as an accordion (i3: tabbed). Workspaces exist only while they hold windows, as on i3
 (`config-version = 2`), and the desktop gets the same Catppuccin wallpaper.
+
+SketchyBar shows the i3 bar's extra blocks when there is something to show (`plugins/desk.py`;
+click them): `󰂛 focus 12m` (click: end it) · `󰚇 3` lines in the Obsidian inbox (click: capture,
+right click: open it) · `󰥔 52m` minutes without a break, from 30 (a notification at 50, then
+every 20; click: start a Pomodoro, right click: I just had one) · `󰔟 10:00 ▰▰▰▰▱▱` the Pomodoro
+(`pom.py` from the Linux repo), green → yellow → red as it runs out (click: start / pause, right
+click: skip).
 
 Not available on macOS: focus parent (`Alt+A`), closing all notifications; `gdrive` and `ytm` are Linux-only.
 

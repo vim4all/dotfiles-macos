@@ -131,13 +131,16 @@ alt-e = 'layout tiles horizontal vertical'    # i3: layout toggle split
 alt-w = 'layout h_accordion'                  # i3: layout tabbed
 alt-s = 'layout v_accordion'                  # i3: layout stacking
 alt-f = 'fullscreen'
+# i3: $mod+Shift+f focus-mode.py → focus mode: fullscreen, Do Not Disturb and a Pomodoro at once; off on the same key or at the break
+alt-shift-f = 'exec-and-forget ~/.config/aerospace/scripts/focus-mode.sh'
 alt-shift-space = 'layout floating tiling'    # i3: floating toggle
 # i3: $mod+space focus mode_toggle → focus between tiling and floating windows
 alt-space   = 'exec-and-forget ~/.config/aerospace/scripts/focus-mode-toggle.sh'
 alt-r = 'mode resize'
 
 # ── Workspaces ────────────────────────────────────────────
-alt-esc = 'workspace-back-and-forth'
+# i3: $mod+Escape focus-last.py → back to the previous window, on any workspace (again: return)
+alt-esc = 'focus-back-and-forth'
 alt-1 = 'workspace --auto-back-and-forth 1'
 alt-2 = 'workspace --auto-back-and-forth 2'
 alt-3 = 'workspace --auto-back-and-forth 3'
@@ -168,17 +171,22 @@ alt-shift-c = 'reload-config'
 alt-shift-r = 'reload-config'
 # i3: $mod+Shift+e exit → quit AeroSpace, after asking: E confirms, Esc cancels
 alt-shift-e = 'mode exit'
+# i3: $mod+Shift+Escape passthrough → pause all AeroSpace keys until pressed again (VNC, VMs, remote desktops)
+# A mode with only this key, not `enable off`: disabled AeroSpace hears no keys at all
+# and spills the hidden workspaces' windows (scratchpad too) onto the screen.
+alt-shift-esc = 'mode passthrough'
 
-# i3 mode "resize": h/l shrink/grow width, k/j shrink/grow height
+# i3 mode "resize": h/l shrink/grow width, k/j shrink/grow height.
+# 150 px is about i3's and GlazeWM's 10 ppt on a laptop screen.
 [mode.resize.binding]
-h = 'resize width -50'
-j = 'resize height +50'
-k = 'resize height -50'
-l = 'resize width +50'
-left  = 'resize width -50'
-down  = 'resize height +50'
-up    = 'resize height -50'
-right = 'resize width +50'
+h = 'resize width -150'
+j = 'resize height +150'
+k = 'resize height -150'
+l = 'resize width +150'
+left  = 'resize width -150'
+down  = 'resize height +150'
+up    = 'resize height -150'
+right = 'resize width +150'
 enter = 'mode main'
 esc   = 'mode main'
 alt-r = 'mode main'
@@ -190,11 +198,18 @@ esc         = 'mode main'
 enter       = 'mode main'
 alt-shift-e = 'mode main'
 
+# Alt+Shift+Esc: every other key goes to the app; the bar shows `passthrough`
+[mode.passthrough.binding]
+alt-shift-esc = 'mode main'
+
 # ── Window rules (i3's assign / for_window) ───────────────
 # Chat on 5, media on 6, EDA on 7 (i3: 5: chat, 6: media, 7: eda)
 [[on-window-detected]]
 # i3 makes 5 and 7 tabbed: the accordion here (Alt+E goes back to tiles)
-if.app-id = 'ru.keepcoder.Telegram'
+if.app-id = 'ru.keepcoder.Telegram'   # Telegram for macOS
+run = ['move-node-to-workspace 5', 'layout h_accordion']
+[[on-window-detected]]
+if.app-id = 'com.tdesktop.Telegram'   # Telegram Desktop (the Linux / Windows app)
 run = ['move-node-to-workspace 5', 'layout h_accordion']
 [[on-window-detected]]
 if.app-id = 'com.hnc.Discord'
